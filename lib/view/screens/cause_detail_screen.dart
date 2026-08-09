@@ -10,9 +10,9 @@ class CauseDetailScreen extends ConsumerWidget {
   final Cause cause;
 
   const CauseDetailScreen({
-    Key? key,
+    super.key,
     required this.cause,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

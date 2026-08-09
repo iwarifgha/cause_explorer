@@ -1,6 +1,6 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cause_explorer/model/cause.dart';
 import 'package:cause_explorer/repositories/cause_repository.dart';
+import 'package:cause_explorer/services/api/cause_service.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 /// State class for causes list with loading, error, and data states
@@ -70,9 +70,7 @@ class CausesNotifier extends StateNotifier<CausesState> {
           .where(
             (cause) =>
                 cause.title.toLowerCase().contains(query.toLowerCase()) ||
-                cause.description.toLowerCase().contains(
-                   query.toLowerCase(),
-                ),
+                cause.description.toLowerCase().contains(query.toLowerCase()),
           )
           .toList();
     }
@@ -96,10 +94,13 @@ class CausesNotifier extends StateNotifier<CausesState> {
   Future<void> fetchCauses() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-       final causes = await _causeRepository.fetchAllCauses();
+      final causes = await _causeRepository.fetchAllCauses();
       state = state.copyWith(isLoading: false, causes: causes);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      final errorMessage = e is AppException
+          ? e.message
+          : 'Unexpected error occurred. Please try again.';
+      state = state.copyWith(isLoading: false, error: errorMessage);
     }
   }
 
@@ -118,7 +119,7 @@ class CausesNotifier extends StateNotifier<CausesState> {
     state = state.copyWith(showOnlyFavorites: !state.showOnlyFavorites);
   }
 
-  void toggleFavorite(int id){
+  void toggleFavorite(int id) {
     state = state.copyWith(
       causes: state.causes.map((cause) {
         if (cause.id == id) {
@@ -161,10 +162,7 @@ class CausesNotifier extends StateNotifier<CausesState> {
 }
 
 /// Provider for causes state management
- 
 
 final causesProvider = StateNotifierProvider<CausesNotifier, CausesState>(
   ((ref) => CausesNotifier(causeRepository: ref.read(causeRepositoryProvider))),
 );
-
- 

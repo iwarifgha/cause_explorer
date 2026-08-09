@@ -39,7 +39,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
       appBar: AppBar(
         title: const Text('Cause Explorer'),
         elevation: 0,
-        centerTitle: true,
+        // centerTitle: true,
         actions: [
           // Favorites-only toggle button
           Padding(

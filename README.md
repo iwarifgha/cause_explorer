@@ -16,7 +16,6 @@ A Flutter application that demonstrates modern app architecture with Riverpod st
 
 ❤️ **Favorite Management**
 - Toggle favorite status on any cause card
-- Favorites persist using SharedPreferences
 - Favorite state syncs across list and detail screens
 
 📱 **Detail Screen**
@@ -38,9 +37,7 @@ lib/
 │   └── cause_repository.dart          # Business logic layer (wraps services)
 ├── services/
 │   ├── api/
-│   │   └── cause_service.dart         # API communication (JSONPlaceholder)
-│   └── local/
-│       └── local_storage_service.dart # SharedPreferences for favorites
+│   │   └── cause_service.dart         # API communication  
 ├── view_model/
 │   └── causes_vm.dart                 # Riverpod providers & state management
 ├── view/
