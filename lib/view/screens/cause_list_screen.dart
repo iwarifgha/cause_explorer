@@ -1,3 +1,4 @@
+import 'package:cause_explorer/model/cause.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,12 +15,25 @@ class CauseListScreen extends ConsumerStatefulWidget {
   ConsumerState<CauseListScreen> createState() => _CauseListScreenState();
 }
 
+
+
 class _CauseListScreenState extends ConsumerState<CauseListScreen> {
+ 
+ @override
+  initState() {
+    super.initState();
+    // Fetch causes when the screen is first built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(causesProvider.notifier).fetchCauses();
+    });
+  }
+ 
+ 
   @override
   Widget build(BuildContext context) {
     final causesState = ref.watch(causesProvider);
-    final filteredCauses = ref.watch(filteredCausesProvider);
-    final categories = ref.watch(categoriesProvider);
+    final notifier = ref.read(causesProvider.notifier);
+   
 
     return Scaffold(
       appBar: AppBar(
@@ -72,7 +86,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
       body: Column(
         children: [
           // Search bar
-          SearchBar(
+          CauseSearchBar.causeSearchBar(
             initialValue: causesState.searchQuery,
             onChanged: (query) {
               ref.read(causesProvider.notifier).updateSearchQuery(query);
@@ -80,7 +94,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
           ),
           // Category filter
           CategoryFilter(
-            categories: categories,
+            categories: notifier.getCategories(),
             selectedCategory: causesState.selectedCategory,
             onCategorySelected: (category) {
               ref.read(causesProvider.notifier).updateSelectedCategory(category);
@@ -90,7 +104,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
           Expanded(
             child: _buildContent(
               causesState,
-              filteredCauses,
+              notifier.getFilteredCauses(),
               ref,
               context,
             ),
@@ -102,7 +116,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
 
   Widget _buildContent(
     CausesState causesState,
-    List<dynamic> filteredCauses,
+    List<Cause> filteredCauses,
     WidgetRef ref,
     BuildContext context,
   ) {
@@ -198,7 +212,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
         return CauseCard(
           cause: cause,
           onFavoriteTap: () {
-            ref.read(causesProvider.notifier).toggleFavorite(cause);
+            ref.read(causesProvider.notifier).toggleFavorite(cause.id);
           },
           onCardTap: () {
             context.push('/cause/${cause.id}', extra: cause);

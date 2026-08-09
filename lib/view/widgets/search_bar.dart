@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 
 /// Search bar widget for filtering causes by title/description.
-class SearchBar extends StatefulWidget {
+class CauseSearchBar extends StatefulWidget {
   final String initialValue;
   final ValueChanged<String> onChanged;
   final VoidCallback? onClearPressed;
 
-  const SearchBar({
-    Key? key,
+  const CauseSearchBar.causeSearchBar({
+    super.key,
     this.initialValue = '',
     required this.onChanged,
     this.onClearPressed,
-  }) : super(key: key);
+  });
 
   @override
-  State<SearchBar> createState() => _SearchBarState();
+  State<CauseSearchBar> createState() => _CauseSearchBarState();
 }
 
-class _SearchBarState extends State<SearchBar> {
+class _CauseSearchBarState extends State<CauseSearchBar> {
   late TextEditingController _controller;
 
   @override

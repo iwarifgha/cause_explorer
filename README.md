@@ -26,7 +26,7 @@ A Flutter application that demonstrates modern app architecture with Riverpod st
 
 ## Project Structure
 
-Following clean architecture principles (inspired by the_raver_app pattern):
+Following clean architecture principles:
 
 ```
 lib/
@@ -47,11 +47,10 @@ lib/
 │   ├── screens/
 │   │   ├── cause_list_screen.dart     # Main list screen
 │   │   └── cause_detail_screen.dart   # Cause detail screen
-│   └── widgets/
-│       ├── cause_card.dart            # Reusable cause card widget
+│   widgets
 │       ├── search_bar.dart            # Search input widget
-│       └── category_filter.dart       # Category filter chips
-```
+│       └── category_filter.dart       # Category filter chips``` 
+│       ├── cause_card.dart            # Reusable cause card 
 
 ## Architecture Decisions
 
@@ -70,7 +69,7 @@ lib/
 
 ### Why GoRouter?
 - **Type-safe routing** - Named routes with type-safe parameters
-- **Deep linking support** - Built-in support for app links
+- **Deep linking support** - Built-in support for app links in future
 - **Error handling** - Graceful error screens for invalid routes
 - **Navigation middleware** - Can add guards, analytics, etc.
 
@@ -150,35 +149,6 @@ flutter build appbundle
 - **Source:** `https://picsum.photos/seed/{id}/400/300`
 - **Cache:** Handled by `cached_network_image`
 
-## State Management Flow
-
-```
-┌─────────────────────────────────────────────┐
-│        CauseRepository                      │
-│  (wraps services, orchestrates logic)       │
-└──────────────┬──────────────────────────────┘
-               │
-       ┌───────┴────────┐
-       │                │
-┌──────▼──────┐  ┌──────▼──────────────────┐
-│ CauseService│  │LocalStorageService     │
-│ (API calls) │  │(Favorites persistence) │
-└─────────────┘  └───────────────────────┘
-       │                │
-       └───────┬────────┘
-               │
-       ┌──────▼─────────────────┐
-       │  Riverpod Providers    │
-       │  causesProvider        │
-       │  filteredCausesProvider│
-       │  categoriesProvider    │
-       └──────┬─────────────────┘
-              │
-       ┌──────▼─────────────────┐
-       │   UI Screens & Widgets │
-       │  (watch providers)     │
-       └────────────────────────┘
-```
 
 ## Key Features Implementation
 
@@ -221,6 +191,11 @@ Initial project setup with Flutter and Riverpod
 
 ## Improvements with More Time
 
+## Architecture
+-In future we can add a Base service to handle all get, post, patch and delete requests. then flow would look like: 
+
+base service >  feature-specific services > repository > view model > view
+
 ### UI/UX Enhancements
 - [ ] **Pagination** - Load more causes as user scrolls (infinite scroll)
 - [ ] **Animations** - Hero animations on card tap, page transitions
@@ -248,53 +223,13 @@ Initial project setup with Flutter and Riverpod
 
 ### Code Quality
 - [ ] **Linting** - Enable strict Flutter/Dart rules
-- [ ] **Code generation** - Freezed for immutable models, json_serializable
 - [ ] **Documentation** - Inline docs for all public APIs
 - [ ] **CI/CD** - GitHub Actions for tests, builds
 
-## Development Notes
-
-### Debugging Riverpod
-```dart
-// Enable Riverpod logger
-final observer = ProviderObserver();
-ProviderContainer(observers: [observer]);
+ 
+ 
 ```
 
-### Testing Providers
-```dart
-test('fetch causes updates state', () async {
-  final container = ProviderContainer();
-  final causes = await container.read(causesProvider.notifier).fetchCauses();
-  expect(causes, isNotEmpty);
-});
-```
-
-## Troubleshooting
-
-**Issue:** App shows "Failed to load causes"
-- Check internet connection
-- JSONPlaceholder API may be temporarily down (unlikely, it's very stable)
-- Check Firebase rules if modified
-
-**Issue:** Images not loading
-- picsum.photos sometimes has slow responses
-- Image caching should handle this gracefully
-- Check network conditions
-
-**Issue:** Favorites not persisting
-- Ensure SharedPreferences initialized before using
-- Check device storage permissions on Android
-
-## License
-
-This project is open source and available for educational purposes.
-
-## Author
-
-Built following clean architecture patterns and Flutter best practices.
-
----
 
 **Last Updated:** August 2026
 **Flutter Version:** 3.8.1+

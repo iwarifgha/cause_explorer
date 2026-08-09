@@ -75,7 +75,7 @@ class CauseDetailScreen extends ConsumerWidget {
                 child: Center(
                   child: GestureDetector(
                     onTap: () {
-                      ref.read(causesProvider.notifier).toggleFavorite(currentCause);
+                      ref.read(causesProvider.notifier).toggleFavorite(currentCause.id);
                     },
                     child: Container(
                       padding: const EdgeInsets.all(8),
@@ -187,7 +187,7 @@ class CauseDetailScreen extends ConsumerWidget {
                       onPressed: () {
                         ref
                             .read(causesProvider.notifier)
-                            .toggleFavorite(currentCause);
+                            .toggleFavorite(currentCause.id);
                       },
                       icon: Icon(
                         currentCause.isFavorite

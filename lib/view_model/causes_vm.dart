@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cause_explorer/model/cause.dart';
 import 'package:cause_explorer/repositories/cause_repository.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// State class for causes list with loading, error, and data states
 class CausesState {
@@ -19,39 +20,6 @@ class CausesState {
     this.selectedCategory = 'All',
     this.showOnlyFavorites = false,
   });
-
-  /// Returns filtered causes based on search, category, and favorite filter
-  List<Cause> getFilteredCauses() {
-    var filtered = causes;
-
-    // Apply search filter
-    if (searchQuery.isNotEmpty) {
-      filtered = filtered
-          .where((cause) =>
-              cause.title.toLowerCase().contains(searchQuery.toLowerCase()) ||
-              cause.description
-                  .toLowerCase()
-                  .contains(searchQuery.toLowerCase()))
-          .toList();
-    }
-
-    // Apply category filter
-    if (selectedCategory != 'All') {
-      filtered = filtered.where((cause) => cause.category == selectedCategory).toList();
-    }
-
-    // Apply favorites filter
-    if (showOnlyFavorites) {
-      filtered = filtered.where((cause) => cause.isFavorite).toList();
-    }
-
-    return filtered;
-  }
-
-  /// Get all unique categories from causes
-  List<String> getCategories() {
-    return ['All', ...causes.map((c) => c.category).toSet()];
-  }
 
   CausesState copyWith({
     bool? isLoading,
@@ -74,25 +42,64 @@ class CausesState {
 
 /// StateNotifier for managing causes state
 class CausesNotifier extends StateNotifier<CausesState> {
-  final Ref ref;
+  final CauseRepository _causeRepository;
+  CausesNotifier({required CauseRepository causeRepository})
+    : _causeRepository = causeRepository,
+      super(const CausesState());
 
-  CausesNotifier(this.ref) : super(const CausesState());
+  /// Get all unique categories from causes
+  List<String> getCategories() {
+    return [
+      'All',
+      'Health',
+      'Education',
+      'Emergency',
+      'Environment',
+      'Empowerment',
+    ];
+  }
+
+  /// Returns filtered causes based on search, category, and favorite filter
+  List<Cause> getFilteredCauses() {
+    var filtered = state.causes;
+
+    // Apply search filter
+    if (state.searchQuery.isNotEmpty) {
+      final query = state.searchQuery.toLowerCase();
+      filtered = filtered
+          .where(
+            (cause) =>
+                cause.title.toLowerCase().contains(query.toLowerCase()) ||
+                cause.description.toLowerCase().contains(
+                   query.toLowerCase(),
+                ),
+          )
+          .toList();
+    }
+
+    // Apply category filter
+    if (state.selectedCategory != 'All') {
+      filtered = filtered
+          .where((cause) => cause.category == state.selectedCategory)
+          .toList();
+    }
+
+    // Apply favorites filter
+    if (state.showOnlyFavorites) {
+      filtered = filtered.where((cause) => cause.isFavorite).toList();
+    }
+
+    return filtered;
+  }
 
   /// Fetch causes from repository
   Future<void> fetchCauses() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final repo = await ref.read(causeRepositoryProvider.future);
-      final causes = await repo.fetchAllCauses();
-      state = state.copyWith(
-        isLoading: false,
-        causes: causes,
-      );
+       final causes = await _causeRepository.fetchAllCauses();
+      state = state.copyWith(isLoading: false, causes: causes);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -111,22 +118,32 @@ class CausesNotifier extends StateNotifier<CausesState> {
     state = state.copyWith(showOnlyFavorites: !state.showOnlyFavorites);
   }
 
-  /// Toggle favorite status of a cause
-  Future<void> toggleFavorite(Cause cause) async {
-    try {
-      final repo = await ref.read(causeRepositoryProvider.future);
-      final updatedCause = await repo.toggleFavorite(cause);
-
-      // Update the cause in the state
-      final updatedCauses = state.causes.map((c) {
-        return c.id == updatedCause.id ? updatedCause : c;
-      }).toList();
-
-      state = state.copyWith(causes: updatedCauses);
-    } catch (e) {
-      state = state.copyWith(error: 'Failed to toggle favorite: $e');
-    }
+  void toggleFavorite(int id){
+    state = state.copyWith(
+      causes: state.causes.map((cause) {
+        if (cause.id == id) {
+          return cause.copyWith(isFavorite: !cause.isFavorite);
+        }
+        return cause;
+      }).toList(),
+    );
   }
+
+  /// Toggle favorite status of a cause
+  // Future<void> toggleFavorite(Cause cause) async {
+  //   try {
+  //      final updatedCause = await repo.toggleFavorite(cause);
+
+  //     // Update the cause in the state
+  //     final updatedCauses = state.causes.map((c) {
+  //       return c.id == updatedCause.id ? updatedCause : c;
+  //     }).toList();
+
+  //     state = state.copyWith(causes: updatedCauses);
+  //   } catch (e) {
+  //     state = state.copyWith(error: 'Failed to toggle favorite: $e');
+  //   }
+  // }
 
   /// Clear all filters
   void clearFilters() {
@@ -144,24 +161,10 @@ class CausesNotifier extends StateNotifier<CausesState> {
 }
 
 /// Provider for causes state management
-final causesProvider = StateNotifierProvider<CausesNotifier, CausesState>((ref) {
-  final notifier = CausesNotifier(ref);
-  // Auto-fetch causes when provider is first accessed
-  notifier.fetchCauses();
-  return notifier;
-});
+ 
 
-/// Provider for filtered causes (memoized selector)
-final filteredCausesProvider = Provider<List<Cause>>((ref) {
-  final causesState = ref.watch(causesProvider);
-  return causesState.getFilteredCauses();
-});
+final causesProvider = StateNotifierProvider<CausesNotifier, CausesState>(
+  ((ref) => CausesNotifier(causeRepository: ref.read(causeRepositoryProvider))),
+);
 
-/// Provider for all available categories
-final categoriesProvider = Provider<List<String>>((ref) {
-  final causesState = ref.watch(causesProvider);
-  return causesState.getCategories();
-});
-
-/// Provider for selected cause (for detail screen)
-final selectedCauseProvider = StateProvider<Cause?>((ref) => null);
+ 

@@ -33,7 +33,7 @@ final router = GoRouter(
   ],
   errorBuilder: (context, state) => Scaffold(
     body: Center(
-      child: Text('Page not found: ${state.location}'),
+      child: Text('Page not found: ${state.path}'),
     ),
   ),
 );
