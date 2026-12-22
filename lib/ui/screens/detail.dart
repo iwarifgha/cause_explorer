@@ -156,10 +156,10 @@ class CauseDetailsScreen extends StatelessWidget {
   );
 }
 
-void openCause(BuildContext context, KindredCause cause) => Navigator.push(
-  context,
-  MaterialPageRoute(builder: (_) => CauseDetailsScreen(cause: cause)),
-);
+// void openCause(BuildContext context, KindredCause cause) => Navigator.push(
+//   context,
+//   MaterialPageRoute(builder: (_) => CauseDetailsScreen(cause: cause)),
+// );
 
 Widget _metric(String value, String label) => Expanded(
   child: Column(

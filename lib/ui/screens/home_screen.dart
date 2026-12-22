@@ -4,8 +4,7 @@ import 'package:cause_explorer/model/kindred_cause.dart';
 import 'package:cause_explorer/ui/screens/explore.dart';
 import 'package:cause_explorer/ui/screens/kindred_screens.dart';
 import 'package:cause_explorer/ui/screens/notification.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/function/function.dart' show openCause;
 

@@ -1,3 +1,4 @@
+import 'package:cause_explorer/core/function/function.dart';
 import 'package:cause_explorer/core/theme/kindred_theme.dart';
 import 'package:cause_explorer/core/widgets/kindred_widgets.dart';
 import 'package:cause_explorer/model/kindred_cause.dart';

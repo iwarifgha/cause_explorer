@@ -1,18 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cause_explorer/core/theme/kindred_theme.dart';
 import 'package:cause_explorer/core/widgets/kindred_widgets.dart';
 import 'package:cause_explorer/model/kindred_cause.dart';
-
- 
-
-
-
-
-
-
-
-
-
 
 
 class SupportScreen extends StatefulWidget {
