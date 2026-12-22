@@ -42,9 +42,7 @@ class CauseCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: Colors.grey[200],
-                      child: const Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      child: const Center(child: CircularProgressIndicator()),
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: Colors.grey[300],
@@ -71,7 +69,9 @@ class CauseCard extends StatelessWidget {
                         ],
                       ),
                       child: Icon(
-                        cause.isFavorite ? Icons.favorite : Icons.favorite_border,
+                        cause.isFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                         color: cause.isFavorite ? Colors.red : Colors.grey,
                         size: 20,
                       ),
@@ -88,7 +88,10 @@ class CauseCard extends StatelessWidget {
                 children: [
                   // Category tag
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.blue[100],
                       borderRadius: BorderRadius.circular(12),
@@ -119,10 +122,7 @@ class CauseCard extends StatelessWidget {
                     cause.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                 ],
               ),

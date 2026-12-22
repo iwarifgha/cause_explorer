@@ -9,10 +9,7 @@ import 'package:cause_explorer/view_model/causes_vm.dart';
 class CauseDetailScreen extends ConsumerWidget {
   final Cause cause;
 
-  const CauseDetailScreen({
-    super.key,
-    required this.cause,
-  });
+  const CauseDetailScreen({super.key, required this.cause});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,9 +41,7 @@ class CauseDetailScreen extends ConsumerWidget {
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: Colors.grey[200],
-                      child: const Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      child: const Center(child: CircularProgressIndicator()),
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: Colors.grey[300],
@@ -75,7 +70,9 @@ class CauseDetailScreen extends ConsumerWidget {
                 child: Center(
                   child: GestureDetector(
                     onTap: () {
-                      ref.read(causesProvider.notifier).toggleFavorite(currentCause.id);
+                      ref
+                          .read(causesProvider.notifier)
+                          .toggleFavorite(currentCause.id);
                     },
                     child: Container(
                       padding: const EdgeInsets.all(8),
@@ -87,8 +84,9 @@ class CauseDetailScreen extends ConsumerWidget {
                         currentCause.isFavorite
                             ? Icons.favorite
                             : Icons.favorite_border,
-                        color:
-                            currentCause.isFavorite ? Colors.red : Colors.grey,
+                        color: currentCause.isFavorite
+                            ? Colors.red
+                            : Colors.grey,
                         size: 24,
                       ),
                     ),
@@ -128,10 +126,7 @@ class CauseDetailScreen extends ConsumerWidget {
                       ),
                       Text(
                         'ID: ${currentCause.id}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -238,12 +233,7 @@ class CauseDetailScreen extends ConsumerWidget {
             color: Colors.grey,
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
       ],
     );
   }

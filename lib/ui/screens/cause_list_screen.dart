@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cause_explorer/view_model/causes_vm.dart';
-import 'package:cause_explorer/view/widgets/cause_card.dart';
-import 'package:cause_explorer/view/widgets/search_bar.dart';
-import 'package:cause_explorer/view/widgets/category_filter.dart';
+import 'package:cause_explorer/core/widgets/cause_card.dart';
+import 'package:cause_explorer/core/widgets/cause_search_bar.dart';
+import 'package:cause_explorer/core/widgets/category_filter.dart';
 
 /// Main screen displaying a list of causes with search and filter capabilities.
 class CauseListScreen extends ConsumerStatefulWidget {
@@ -15,11 +15,8 @@ class CauseListScreen extends ConsumerStatefulWidget {
   ConsumerState<CauseListScreen> createState() => _CauseListScreenState();
 }
 
-
-
 class _CauseListScreenState extends ConsumerState<CauseListScreen> {
- 
- @override
+  @override
   initState() {
     super.initState();
     // Fetch causes when the screen is first built
@@ -27,13 +24,11 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
       ref.read(causesProvider.notifier).fetchCauses();
     });
   }
- 
- 
+
   @override
   Widget build(BuildContext context) {
     final causesState = ref.watch(causesProvider);
     final notifier = ref.read(causesProvider.notifier);
-   
 
     return Scaffold(
       appBar: AppBar(
@@ -50,27 +45,33 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
                   ref.read(causesProvider.notifier).toggleFavoritesOnly();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
-                    color: causesState.showOnlyFavorites ? Colors.red : Colors.transparent,
+                    color: causesState.showOnlyFavorites
+                        ? Colors.red
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: Colors.red,
-                      width: 1.5,
-                    ),
+                    border: Border.all(color: Colors.red, width: 1.5),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.favorite,
-                        color: causesState.showOnlyFavorites ? Colors.white : Colors.red,
+                        color: causesState.showOnlyFavorites
+                            ? Colors.white
+                            : Colors.red,
                         size: 18,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         'Favorites',
                         style: TextStyle(
-                          color: causesState.showOnlyFavorites ? Colors.white : Colors.red,
+                          color: causesState.showOnlyFavorites
+                              ? Colors.white
+                              : Colors.red,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),
@@ -97,7 +98,9 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
             categories: notifier.getCategories(),
             selectedCategory: causesState.selectedCategory,
             onCategorySelected: (category) {
-              ref.read(causesProvider.notifier).updateSelectedCategory(category);
+              ref
+                  .read(causesProvider.notifier)
+                  .updateSelectedCategory(category);
             },
           ),
           // Causes list
@@ -122,9 +125,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
   ) {
     // Loading state
     if (causesState.isLoading && causesState.causes.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     // Error state
@@ -133,11 +134,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.red,
-            ),
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
             const SizedBox(height: 16),
             Text(
               'Failed to load causes',
@@ -168,11 +165,7 @@ class _CauseListScreenState extends ConsumerState<CauseListScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: Colors.grey[400],
-            ),
+            Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
               'No causes found',
