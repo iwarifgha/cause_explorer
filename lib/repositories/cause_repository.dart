@@ -1,72 +1,62 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cause_explorer/model/cause.dart';
-import 'package:cause_explorer/services/api/cause_service.dart';
-import 'package:cause_explorer/services/local/local_storage_service.dart';
+import 'package:cause_explorer/model/api_result.dart';
+import 'package:cause_explorer/services/api_client.dart';
+import 'package:cause_explorer/services/cause_service.dart';
+import 'package:cause_explorer/services/local_storage_service.dart';
 
-/// Provider for CauseRepository
-// final causeRepositoryProvider = Provider<CauseRepository>((ref) async {
-//   final causeService = ref.watch(causeServiceProvider);
-//   final storageAsync = ref.watch(localStorageServiceProvider);
-
-//   // Wait for storage to be initialized
-//   return storageAsync.when(
-//     data: (storage) => CauseRepository(
-//       causeService: causeService,
-//       localStorage: storage,
-//     ),
-//     loading: () => throw Exception('Storage not ready'),
-//     error: (error, stack) => throw error,
-//   );
-// });
-
-final causeRepositoryProvider = Provider<CauseRepository>((ref) {
-  return CauseRepository(
-    causeService: ref.read(causeServiceProvider),
-    // localStorage: storage,
-  );
-});
-
-/// Repository for causes domain logic.
-///
-/// - Wraps CauseService (API) + LocalStorageService (favorites persistence)
-/// - Central place to manage cause-related operations
-/// - ViewModels should depend on this repository
 class CauseRepository {
-  final CauseService _causeService;
-  // final LocalStorageService _localStorage;
-
   CauseRepository({
     required CauseService causeService,
-    // required LocalStorageService localStorage,
-  }) : _causeService = causeService;
-  // _localStorage = localStorage;
+    required CauseFavoritesStore localStorage,
+  }) : _causeService = causeService,
+       _localStorage = localStorage;
 
-  /// Fetches all causes from the API and merges with local favorite state.
-  Future<List<Cause>> fetchAllCauses() async {
-    final causes = await _causeService.fetchCauses();
-    // final favoriteIds = _localStorage.getAllFavorites();
+  final CauseService _causeService;
+  final CauseFavoritesStore _localStorage;
 
-    // Update isFavorite based on local storage
-    return causes;
-  }
-  // .map((cause) => cause.copyWith(
-  //       isFavorite: favoriteIds.contains(cause.id),
-  //     ))
-  // .toList();
-
-  /// Toggles the favorite status of a cause.
-  /// Updates both local storage and returns the updated Cause object.
-  // Future<Cause> toggleFavorite(Cause cause) async {
-  //   final newFavoriteState = await _localStorage.toggleFavorite(cause.id);
-  //   return cause.copyWith(isFavorite: newFavoriteState);
-  // }
-
-  /// Gets a single cause by ID.
-  Future<Cause?> getCauseById(int id, List<Cause> causes) async {
-    try {
-      return causes.firstWhere((cause) => cause.id == id);
-    } catch (e) {
-      return null;
+  Future<ApiResult<List<Cause>>> fetchAllCauses() async {
+    final result = await safeRequest<List<Cause>>(
+      _causeService.fetchCauses,
+      parse: (data) {
+        if (data is! List) {
+          throw const FormatException('Expected a list of causes.');
+        }
+        return data
+            .map(
+              (item) => Cause.fromJson(Map<String, dynamic>.from(item as Map)),
+            )
+            .toList(growable: false);
+      },
+    );
+    if (result case Success<List<Cause>>(:final data)) {
+      try {
+        final favoriteIds = _localStorage.getAllFavorites().toSet();
+        return Success<List<Cause>>([
+          for (final cause in data)
+            cause.copyWith(isFavorite: favoriteIds.contains(cause.id)),
+        ]);
+      } on Exception catch (error) {
+        return Failure<List<Cause>>('Unable to read favorite causes: $error');
+      }
     }
+    return result;
+  }
+
+  Future<ApiResult<Cause>> toggleFavorite(Cause cause) async {
+    try {
+      final isFavorite = await _localStorage.toggleFavorite(cause.id);
+      return Success<Cause>(cause.copyWith(isFavorite: isFavorite));
+    } on Exception catch (error) {
+      return Failure<Cause>('Unable to update favorite: $error');
+    }
+  }
+
+  ApiResult<Cause?> getCauseById(int id, List<Cause> causes) {
+    for (final cause in causes) {
+      if (cause.id == id) {
+        return Success<Cause?>(cause);
+      }
+    }
+    return const Failure<Cause?>('Cause not found.');
   }
 }

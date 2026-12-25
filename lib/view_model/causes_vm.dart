@@ -1,168 +1,110 @@
+import 'package:flutter/foundation.dart';
+import 'package:cause_explorer/model/api_result.dart';
 import 'package:cause_explorer/model/cause.dart';
 import 'package:cause_explorer/repositories/cause_repository.dart';
-import 'package:cause_explorer/services/api/cause_service.dart';
-import 'package:flutter_riverpod/legacy.dart';
 
-/// State class for causes list with loading, error, and data states
-class CausesState {
-  final bool isLoading;
-  final List<Cause> causes;
-  final String? error;
-  final String searchQuery;
-  final String selectedCategory;
-  final bool showOnlyFavorites;
+class CausesViewModel extends ChangeNotifier {
+  CausesViewModel({required CauseRepository causeRepository})
+    : _causeRepository = causeRepository;
 
-  const CausesState({
-    this.isLoading = false,
-    this.causes = const [],
-    this.error,
-    this.searchQuery = '',
-    this.selectedCategory = 'All',
-    this.showOnlyFavorites = false,
-  });
-
-  CausesState copyWith({
-    bool? isLoading,
-    List<Cause>? causes,
-    String? error,
-    String? searchQuery,
-    String? selectedCategory,
-    bool? showOnlyFavorites,
-  }) {
-    return CausesState(
-      isLoading: isLoading ?? this.isLoading,
-      causes: causes ?? this.causes,
-      error: error,
-      searchQuery: searchQuery ?? this.searchQuery,
-      selectedCategory: selectedCategory ?? this.selectedCategory,
-      showOnlyFavorites: showOnlyFavorites ?? this.showOnlyFavorites,
-    );
-  }
-}
-
-/// StateNotifier for managing causes state
-class CausesNotifier extends StateNotifier<CausesState> {
   final CauseRepository _causeRepository;
-  CausesNotifier({required CauseRepository causeRepository})
-    : _causeRepository = causeRepository,
-      super(const CausesState());
 
-  /// Get all unique categories from causes
-  List<String> getCategories() {
-    return [
-      'All',
-      'Health',
-      'Education',
-      'Emergency',
-      'Environment',
-      'Empowerment',
-    ];
-  }
+  bool isLoading = false;
+  List<Cause> causes = const [];
+  String? error;
+  String searchQuery = '';
+  String selectedCategory = 'All';
+  bool showOnlyFavorites = false;
 
-  /// Returns filtered causes based on search, category, and favorite filter
+  List<String> getCategories() => const [
+    'All',
+    'Health',
+    'Education',
+    'Emergency',
+    'Environment',
+    'Empowerment',
+  ];
+
   List<Cause> getFilteredCauses() {
-    var filtered = state.causes;
-
-    // Apply search filter
-    if (state.searchQuery.isNotEmpty) {
-      final query = state.searchQuery.toLowerCase();
+    var filtered = causes;
+    if (searchQuery.isNotEmpty) {
+      final query = searchQuery.toLowerCase();
       filtered = filtered
           .where(
             (cause) =>
-                cause.title.toLowerCase().contains(query.toLowerCase()) ||
-                cause.description.toLowerCase().contains(query.toLowerCase()),
+                cause.title.toLowerCase().contains(query) ||
+                cause.description.toLowerCase().contains(query),
           )
           .toList();
     }
-
-    // Apply category filter
-    if (state.selectedCategory != 'All') {
+    if (selectedCategory != 'All') {
       filtered = filtered
-          .where((cause) => cause.category == state.selectedCategory)
+          .where((cause) => cause.category == selectedCategory)
           .toList();
     }
-
-    // Apply favorites filter
-    if (state.showOnlyFavorites) {
+    if (showOnlyFavorites) {
       filtered = filtered.where((cause) => cause.isFavorite).toList();
     }
-
     return filtered;
   }
 
-  /// Fetch causes from repository
   Future<void> fetchCauses() async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      final causes = await _causeRepository.fetchAllCauses();
-      state = state.copyWith(isLoading: false, causes: causes);
-    } catch (e) {
-      final errorMessage = e is AppException
-          ? e.message
-          : 'Unexpected error occurred. Please try again.';
-      state = state.copyWith(isLoading: false, error: errorMessage);
+    isLoading = true;
+    error = null;
+    notifyListeners();
+    final result = await _causeRepository.fetchAllCauses();
+    isLoading = false;
+    switch (result) {
+      case Success<List<Cause>>(:final data):
+        causes = data;
+      case Failure<List<Cause>>(:final message):
+        error = message;
     }
+    notifyListeners();
   }
 
-  /// Update search query
   void updateSearchQuery(String query) {
-    state = state.copyWith(searchQuery: query);
+    searchQuery = query;
+    notifyListeners();
   }
 
-  /// Update selected category filter
   void updateSelectedCategory(String category) {
-    state = state.copyWith(selectedCategory: category);
+    selectedCategory = category;
+    notifyListeners();
   }
 
-  /// Toggle favorites-only view
   void toggleFavoritesOnly() {
-    state = state.copyWith(showOnlyFavorites: !state.showOnlyFavorites);
+    showOnlyFavorites = !showOnlyFavorites;
+    notifyListeners();
   }
 
-  void toggleFavorite(int id) {
-    state = state.copyWith(
-      causes: state.causes.map((cause) {
-        if (cause.id == id) {
-          return cause.copyWith(isFavorite: !cause.isFavorite);
-        }
-        return cause;
-      }).toList(),
-    );
+  Future<void> toggleFavorite(int id) async {
+    final index = causes.indexWhere((cause) => cause.id == id);
+    if (index < 0) {
+      error = 'Cause not found.';
+      notifyListeners();
+      return;
+    }
+    final result = await _causeRepository.toggleFavorite(causes[index]);
+    switch (result) {
+      case Success<Cause>(:final data):
+        causes = [
+          for (final cause in causes)
+            if (cause.id == data.id) data else cause,
+        ];
+        error = null;
+      case Failure<Cause>(:final message):
+        error = message;
+    }
+    notifyListeners();
   }
 
-  /// Toggle favorite status of a cause
-  // Future<void> toggleFavorite(Cause cause) async {
-  //   try {
-  //      final updatedCause = await repo.toggleFavorite(cause);
-
-  //     // Update the cause in the state
-  //     final updatedCauses = state.causes.map((c) {
-  //       return c.id == updatedCause.id ? updatedCause : c;
-  //     }).toList();
-
-  //     state = state.copyWith(causes: updatedCauses);
-  //   } catch (e) {
-  //     state = state.copyWith(error: 'Failed to toggle favorite: $e');
-  //   }
-  // }
-
-  /// Clear all filters
   void clearFilters() {
-    state = state.copyWith(
-      searchQuery: '',
-      selectedCategory: 'All',
-      showOnlyFavorites: false,
-    );
+    searchQuery = '';
+    selectedCategory = 'All';
+    showOnlyFavorites = false;
+    notifyListeners();
   }
 
-  /// Retry fetching causes
-  Future<void> retry() async {
-    await fetchCauses();
-  }
+  Future<void> retry() => fetchCauses();
 }
-
-/// Provider for causes state management
-
-final causesProvider = StateNotifierProvider<CausesNotifier, CausesState>(
-  ((ref) => CausesNotifier(causeRepository: ref.read(causeRepositoryProvider))),
-);

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// Represents a single cause.
-/// 
+///
 /// Data is fetched from JSONPlaceholder API (posts endpoint).
 /// - id: Unique identifier for the cause
 /// - title: The cause title (mapped from post title)
@@ -80,7 +80,7 @@ class Cause extends Equatable {
   }
 
   /// Maps userId (1-10) to a category name.
-  /// 
+  ///
   /// Mapping logic (cycles through 5 categories):
   /// userId 1,6 → Health
   /// userId 2,7 → Education
@@ -102,12 +102,12 @@ class Cause extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        description,
-        category,
-        imageUrl,
-        isFavorite,
-        userId,
-      ];
+    id,
+    title,
+    description,
+    category,
+    imageUrl,
+    isFavorite,
+    userId,
+  ];
 }

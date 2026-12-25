@@ -1,15 +1,5 @@
 class KindredCause {
-  final String title;
-  final String category;
-  final String description;
-  final String image;
-  final String raised;
-  final String goal;
-  final int progress;
-  final String location;
-  bool favorite;
-
-  KindredCause(
+  const KindredCause(
     this.title,
     this.category,
     this.description,
@@ -20,6 +10,38 @@ class KindredCause {
     this.location, {
     this.favorite = false,
   });
+
+  final String title;
+  final String category;
+  final String description;
+  final String image;
+  final String raised;
+  final String goal;
+  final int progress;
+  final String location;
+  final bool favorite;
+
+  KindredCause copyWith({
+    String? title,
+    String? category,
+    String? description,
+    String? image,
+    String? raised,
+    String? goal,
+    int? progress,
+    String? location,
+    bool? favorite,
+  }) => KindredCause(
+    title ?? this.title,
+    category ?? this.category,
+    description ?? this.description,
+    image ?? this.image,
+    raised ?? this.raised,
+    goal ?? this.goal,
+    progress ?? this.progress,
+    location ?? this.location,
+    favorite: favorite ?? this.favorite,
+  );
 }
 
 const waterImg =
@@ -33,7 +55,7 @@ const clinicImg =
 const harvestImg =
     'https://lh3.googleusercontent.com/aida/ALJJyrBwmXuvbjrzzLruWjKGYJGIlJc3SNJSWbnG3l1IUvS9U70s7GboPj6mlTs0VVIVUkwQAqzAPk8-uSfdoqQl4PONgI3tnoYnu9agz-WD-nxXWgHxWqpxAwuxjJOMilaI4f9DBmLngLQi3ViLF8fdhx27Oj1I5kGrsdwxmrDSiXTJRDCnvKx4UBzxpUWKqNMStLLWYdPOP4F95AmY7gV0rYfjFFrGckjzyrucTDVX0605ZUcYvjy5q5vGtNKDkXg';
 
-final kindredCauses = <KindredCause>[
+const kindredCauses = <KindredCause>[
   KindredCause(
     'Clean Water for Turkana',
     'Clean Water',

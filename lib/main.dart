@@ -1,23 +1,36 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cause_explorer/core/theme/kindred_theme.dart';
-import 'package:cause_explorer/ui/screens/shell.dart';
+import 'package:provider/provider.dart';
+import 'package:cause_explorer/view/theme/kindred_theme.dart';
+import 'package:cause_explorer/locator.dart';
+import 'package:cause_explorer/router.dart';
+import 'package:cause_explorer/view_model/auth_view_model.dart';
+import 'package:go_router/go_router.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: MyApp()));
+  await setupLocator();
+  final authViewModel = locator<AuthViewModel>();
+  runApp(
+    MyApp(authViewModel: authViewModel, router: createRouter(authViewModel)),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.authViewModel, required this.router});
+
+  final AuthViewModel authViewModel;
+  final GoRouter router;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Kindred',
-      theme: kindredTheme,
-      home: const Shell(),
+    return ChangeNotifierProvider.value(
+      value: authViewModel,
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        title: 'Kindred',
+        theme: kindredTheme,
+        routerConfig: router,
+      ),
     );
   }
 }
