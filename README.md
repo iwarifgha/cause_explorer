@@ -1,233 +1,302 @@
-# Cause Explorer
+# Cause Explorer / Kindred
 
-A Flutter application that demonstrates modern app architecture with Riverpod state management, reactive UI, and API consumption. Users can browse, search, filter, and save their favorite causes.
+**Cause Explorer** is a polished Flutter mobile prototype for discovering charitable causes, learning about their impact, and preparing to contribute. It demonstrates a scalable, type-organized architecture and a complete user journey from onboarding through cause discovery, support flows, contribution history, notifications, and profile management.
 
-## Features
+The current release is intentionally frontend-first: cause catalogs and most account data are backed by demo repositories, while real service integration is prepared through Dio, secure storage, and repository boundaries. A production backend will be added in a later phase.
 
-✨ **Cause List Screen**
-- Fetch causes from a free public API (JSONPlaceholder)
-- Display causes in beautiful cards with images, titles, and descriptions
-- Real-time loading and error states
+> **Portfolio project:** built to show practical Flutter engineering, maintainable application structure, responsive UI work, state management, local persistence, navigation, and an integration-ready architecture.
 
-🔍 **Search & Filter**
-- Search causes by title or description as you type
-- Filter by category using interactive chips
-- Toggle "Favorites only" view
+---
 
-❤️ **Favorite Management**
-- Toggle favorite status on any cause card
-- Favorite state syncs across list and detail screens
+## Why This Project Matters
 
-📱 **Detail Screen**
-- View full cause information
-- Toggle favorites from detail screen (instantly reflects on list)
-- Beautiful card-based UI with expandable app bar
+Cause Explorer solves a product problem that is common to consumer mobile applications: helping users move from discovery to action without making the experience confusing or fragile.
+
+The application demonstrates the ability to:
+
+- Build a complete mobile experience rather than isolated screens
+- Separate presentation, state, data access, and domain models
+- Make the UI ready for real API, authentication, and persistence services
+- Handle loading, empty, error, and navigation states
+- Create reusable widgets and consistent product theming
+- Keep demo behavior clear and replaceable instead of obscuring it in the UI
+
+This is a strong foundation for a real philanthropic or social-impact platform.
+
+---
+
+## Product Features
+
+### Discovery
+
+- Browse curated causes with cause cards and impact summaries
+- Search causes by name or description
+- Filter the catalog by category
+- Explore individual cause details, location, funding progress, and remaining time
+- Move into a dedicated support flow
+
+### Navigation
+
+- Onboarding splash experience
+- Bottom-navigation shell for primary application areas
+- Route-based navigation with GoRouter
+- Dedicated routes for cause details and support
+- Graceful handling for unknown and missing-detail routes
+
+### Personalization and Account UI
+
+- View contribution history
+- Review notifications
+- Manage profile information
+- View and use favorite-oriented UI
+- Prepare authentication state through a dedicated view model and secure token storage
+
+### Resilience and Data States
+
+- Centralized API result types for success and failure
+- Dio request configuration and bearer-token headers
+- Automatic secure-session clearing after HTTP 401 responses
+- Local storage support for SharedPreferences-backed data
+- Repository mappings that keep UI code independent of service details
+
+---
+
+## Current Demo Scope
+
+Cause Explorer is a realistic frontend prototype, not yet a production backend application.
+
+- The Kindred cause catalog is seeded demo data.
+- Demo cause favorites are maintained for the current app session.
+- Support, history, profile, notification, and notification-related repositories provide demo content.
+- The legacy JSONPlaceholder cause flow is available as a separate API integration example.
+- Authentication infrastructure exists, but the demo redirect is inactive until a real authentication destination is implemented.
+
+These boundaries are intentional. They allow the app to demonstrate its complete experience today while making backend replacement straightforward.
+
+---
+
+## Planned Backend Integration
+
+A real backend will be added as the next major product phase. The planned integration would provide:
+
+- User registration and login
+- Secure session management
+- Server-authoritative cause catalogs
+- User-specific favorites
+- Contribution and payment status records
+- Real-time or synchronized notifications
+- Profile and account management
+- Cause updates and organization information
+- Server-side search, pagination, filtering, and analytics
+
+The existing `Dio`, `GetIt`, `ApiResult`, repository, secure-storage, and `ViewModel` layers are designed to absorb those services without rewriting the presentation layer.
+
+---
+
+## Technology Stack
+
+| Area | Technology |
+|---|---|
+| UI framework | Flutter / Dart |
+| State management | Provider and ChangeNotifier |
+| Dependency injection | GetIt |
+| Navigation | GoRouter |
+| Networking | Dio |
+| Local preferences | SharedPreferences |
+| Secure storage | flutter_secure_storage |
+| API data demo | JSONPlaceholder |
+| UI utilities | material_ui, Google Fonts, ScreenUtil |
+| Testing | Flutter test |
+
+The project also retains the earlier cause/API and Riverpod implementation where useful while the active application increasingly follows the Provider, GetIt, Dio, and repository architecture.
+
+---
+
+## Architecture
+
+The project uses a type-organized, layered architecture:
+
+```text
+View
+  |
+  v
+ViewModel
+  |
+  v
+Repository
+  |
+  v
+Service / Local Storage / Secure Storage
+```
+
+### Architectural responsibilities
+
+- **View:** Widgets and screens responsible for rendering and user interaction
+- **ViewModel:** ChangeNotifier classes that expose state and coordinate actions
+- **Repository:** Feature-oriented data rules and service abstraction
+- **Service:** Dio and platform-specific integrations
+- **Model:** Typed domain objects and normalized API results
+
+`main()` initializes preferences and application dependencies before the root app is created. GetIt registers infrastructure and repositories as lazy singletons and view models as factories.
+
+For the full implementation design, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
+---
 
 ## Project Structure
 
-Following clean architecture principles:
-
-```
+```text
 lib/
-├── main.dart                          # App entry point with Riverpod ProviderScope
-├── routes.dart                        # GoRouter navigation configuration
-├── model/
-│   └── cause.dart                     # Cause data model with API mapping
-├── repositories/
-│   └── cause_repository.dart          # Business logic layer (wraps services)
-├── services/
-│   ├── api/
-│   │   └── cause_service.dart         # API communication  
-├── view_model/
-│   └── causes_vm.dart                 # Riverpod providers & state management
-├── view/
-│   ├── screens/
-│   │   ├── cause_list_screen.dart     # Main list screen
-│   │   └── cause_detail_screen.dart   # Cause detail screen
-│   widgets
-│       ├── search_bar.dart            # Search input widget
-│       └── category_filter.dart       # Category filter chips``` 
-│       ├── cause_card.dart            # Reusable cause card 
+├── main.dart                 # Application entry point
+├── locator.dart              # GetIt dependency registration
+├── router.dart               # GoRouter application routes
+├── model/                    # Cause, profile, result, and feature models
+├── repositories/             # Feature data and demo repositories
+├── services/                 # Dio API client and platform storage services
+├── view/                     # Screens, shell, splash, and reusable UI
+├── view/theme/               # Shared application theme
+├── view/widgets/             # Reusable cause, search, and filter widgets
+└── view_model/               # Provider/ChangeNotifier application state
 
-## Architecture Decisions
+test/
+├── repositories/             # Repository behavior tests
+├── services/                 # API client and service tests
+├── view_model/               # Feature state tests
+└── widget_test.dart          # End-to-end widget navigation test
+```
 
-### Why Riverpod?
-- **Declarative state management** - State is derived from providers, not imperative setters
-- **Compile-time safety** - Provider graph validated at compile time
-- **Fine-grained reactivity** - Only widgets watching specific providers rebuild
-- **Testability** - Easy to mock and override providers in tests
-- **No BuildContext required** - Can access state from anywhere
+---
 
-### Why Repository Pattern?
-- **Separation of concerns** - UI doesn't know about API/storage details
-- **Single responsibility** - CauseService handles API, LocalStorageService handles persistence
-- **Testability** - Easy to mock repository for widget tests
-- **Reusability** - Same repository can be used by multiple ViewModels
+## Engineering Highlights
 
-### Why GoRouter?
-- **Type-safe routing** - Named routes with type-safe parameters
-- **Deep linking support** - Built-in support for app links in future
-- **Error handling** - Graceful error screens for invalid routes
-- **Navigation middleware** - Can add guards, analytics, etc.
+### Integration-ready networking
 
-## Category Mapping Logic
+A shared Dio instance is created through GetIt and supports:
 
-The API doesn't provide categories, so we derive them from `userId`:
+- Build-time `API_BASE_URL` configuration
+- Authorization bearer headers
+- Secure-token lookup
+- HTTP 401 session cleanup
+- Centralized feature services
 
 ```dart
-// Mapping logic in Cause.fromJson():
-// userId 1, 6  → Health
-// userId 2, 7  → Education
-// userId 3, 8  → Emergency
-// userId 4, 9  → Environment
-// userId 5, 10 → Empowerment
-
-// Implementation: ((userId - 1) % 5) maps to category index
+dart-define=API_BASE_URL=https://api.example.com
 ```
 
-This ensures consistent category assignment across sessions since userId is stable in the JSONPlaceholder API.
+### Normalized API results
 
-## How to Run
+`ApiResult<T>` separates successful data from failures, allowing repositories and view models to handle API outcomes consistently instead of spreading raw exceptions across the UI.
+
+### Replaceable demo repositories
+
+Demo repositories provide typed, feature-level data today. Replacing a demo repository with a real implementation does not require changes to the feature's public repository contract or widget structure.
+
+### Reusable cause UI
+
+Cause cards, search fields, category filters, navigation shells, details, and support flows are composed from a consistent set of widgets and theme primitives.
+
+### Test-oriented structure
+
+Repository, service, view-model, and widget tests live alongside the implementation, making business behavior and navigation independently verifiable.
+
+---
+
+## Screens and User Journey
+
+1. A branded splash screen introduces the product.
+2. The user enters the bottom-navigation application shell.
+3. They browse causes on the home screen or search and filter on Explore.
+4. Selecting a cause opens a detail route with impact and funding information.
+5. The support route presents the contribution experience.
+6. History, notifications, and profile areas provide account-oriented context.
+
+The main widget test verifies this navigation journey from onboarding through cause detail and support.
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- Flutter 3.8.1 or later
-- Dart 3.8.1 or later
 
-### Setup & Run
+- Flutter SDK compatible with the project environment
+- Dart SDK 3.8.1 or later
+- Android Studio or VS Code with Flutter tooling
+- An Android emulator, iOS simulator, or connected device
+
+### Installation
 
 ```bash
-# Clone or download the repository
+git clone <repository-url>
 cd cause_explorer
-
-# Get dependencies
 flutter pub get
-
-# Run the app
 flutter run
 ```
 
-### Build for Release
+### Run against a custom API base URL
+
+The default development URL is JSONPlaceholder:
+
 ```bash
-# iOS
-flutter build ios
-
-# Android
-flutter build apk
-# or
-flutter build appbundle
+flutter run --dart-define=API_BASE_URL=https://api.example.com
 ```
 
-## Dependencies
+The value is read at build time by the Dio configuration in `lib/locator.dart`.
 
-| Package | Purpose |
-|---------|---------|
-| `flutter_riverpod` | State management |
-| `http` | HTTP client for API calls |
-| `shared_preferences` | Local persistent storage (favorites) |
-| `go_router` | Type-safe routing & navigation |
-| `cached_network_image` | Image caching & placeholder handling |
-| `google_fonts` | Beautiful typography |
-| `equatable` | Value equality for models |
+---
 
-## API Details
+## Testing
 
-**Base Endpoint:** `https://jsonplaceholder.typicode.com`
+Run all project tests:
 
-### Causes List
-- **Endpoint:** `/posts`
-- **Response:** Array of posts (we use first 100)
-- **Mapping:**
-  - Post `id` → Cause `id`
-  - Post `title` → Cause `title`
-  - Post `body` → Cause `description`
-  - Post `userId` → Derived `category`
-
-### Images
-- **Source:** `https://picsum.photos/seed/{id}/400/300`
-- **Cache:** Handled by `cached_network_image`
-
-
-## Key Features Implementation
-
-### Search & Filter
-- `searchQuery` & `selectedCategory` state in `CausesState`
-- `getFilteredCauses()` method applies all filters
-- `filteredCausesProvider` memoizes filtered results
-- UI rebuilds only when filters change
-
-### Favorites Sync
-- Each Cause has `isFavorite` boolean
-- Toggling updates SharedPreferences immediately
-- Repository fetches all causes and hydrates from storage
-- State updates propagate to all watching widgets
-
-### Error Handling
-- Try-catch in repository methods
-- Error state displayed with retry button
-- Graceful fallbacks for image loading
-
-## Git Hygiene
-
-The project follows clean commit practices:
-
-```
-Initial project setup with Flutter and Riverpod
-├── docs: Add README with architecture guide
-├── feat: Add Cause model with category derivation
-├── feat: Add API service for fetching causes
-├── feat: Add local storage service for favorites
-├── feat: Add CauseRepository with business logic
-├── feat: Add Riverpod state management providers
-├── feat: Add CauseCard, SearchBar, CategoryFilter widgets
-├── feat: Add CauseListScreen with search & filter
-├── feat: Add CauseDetailScreen
-├── feat: Add GoRouter navigation configuration
-├── feat: Add main.dart with Material3 theme
-└── chore: Update pubspec.yaml with dependencies
+```bash
+flutter test
 ```
 
-## Improvements with More Time
+Run static analysis:
 
-## Architecture
--In future we can add a Base service to handle all get, post, patch and delete requests. then flow would look like: 
-
-base service >  feature-specific services > repository > view model > view
-
-### UI/UX Enhancements
-- [ ] **Pagination** - Load more causes as user scrolls (infinite scroll)
-- [ ] **Animations** - Hero animations on card tap, page transitions
-- [ ] **Dark mode** - Theme switching support
-- [ ] **Offline mode** - Cache causes locally with Hive/Isar
-- [ ] **Favorites management** - Dedicated favorites screen with reordering
-
-### State Management
-- [ ] **Advanced Riverpod** - Family providers for paginated lists, computed selectors
-- [ ] **Error recovery** - Exponential backoff retry logic
-- [ ] **Caching strategy** - ETags, cache invalidation
-- [ ] **Analytics** - Track user interactions with providers
-
-### Performance
-- [ ] **Image optimization** - WebP format, responsive sizing
-- [ ] **Lazy loading** - Load images only when visible
-- [ ] **Filtering performance** - Use `compute()` for large datasets
-- [ ] **Memory management** - Proper disposal of controllers
-
-### Testing
-- [ ] **Unit tests** - Repository, service logic
-- [ ] **Widget tests** - Individual widgets with mocked providers
-- [ ] **Integration tests** - Full user flows
-- [ ] **API mocking** - Use `http.Client` mocks for testing
-
-### Code Quality
-- [ ] **Linting** - Enable strict Flutter/Dart rules
-- [ ] **Documentation** - Inline docs for all public APIs
-- [ ] **CI/CD** - GitHub Actions for tests, builds
-
- 
- 
+```bash
+flutter analyze
 ```
 
+Build an Android debug APK:
 
-**Last Updated:** August 2026
-**Flutter Version:** 3.8.1+
-**Dart Version:** 3.8.1+
+```bash
+flutter build apk --debug
+```
+
+---
+
+## Backend-Ready Roadmap
+
+The next implementation phase will focus on replacing demo boundaries with real systems:
+
+- [ ] Add authentication screens and server session handling
+- [ ] Replace seeded cause repositories with REST or GraphQL endpoints
+- [ ] Add pagination and server-side search
+- [ ] Persist favorites through a user account
+- [ ] Connect contribution and payment flows
+- [ ] Store notification and contribution history remotely
+- [ ] Add organizations and cause administration
+- [ ] Introduce offline caching and synchronization
+- [ ] Add analytics and crash reporting
+- [ ] Add CI/CD for tests and platform builds
+
+---
+
+## Future UX Improvements
+
+- Dark mode
+- Skeleton loading states
+- Infinite scrolling and pull-to-refresh
+- Animated route and card transitions
+- Personal recommendations
+- Multi-currency support
+- Accessibility and localization pass
+- Improved image loading and responsive layouts
+- Enhanced empty and retry experiences
+
+---
+
+## Project Status
+
+Cause Explorer is currently a functional frontend and architecture prototype. It demonstrates real Flutter patterns and a complete demonstrative user flow, while backend-authoritative features remain intentionally isolated behind future integrations.
